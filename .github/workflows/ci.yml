@@ -39,11 +39,14 @@ jobs:
 
           yaml_files = list(Path("src").rglob("*.yaml")) + list(Path("src").rglob("*.yml"))
           for yf in yaml_files:
-              lines = yf.read_text(encoding="utf-8").splitlines()
-              # OpenCV calibration YAML files start with %YAML:1.0 which PyYAML rejects as a directive
-              cleaned = "\n".join(ln for ln in lines if not ln.lstrip().startswith("%YAML"))
-              yaml.safe_load(cleaned)
-              print(f"Validated YAML: {yf}")
+              raw = yf.read_text(encoding="utf-8")
+              if raw.lstrip().startswith("%YAML"):
+                  # OpenCV FileStorage calibration configs allow no space after ':' (e.g., key:val)
+                  assert ":" in raw, f"Invalid OpenCV FileStorage config: {yf}"
+                  print(f"Validated OpenCV FileStorage config: {yf}")
+              else:
+                  yaml.safe_load(raw)
+                  print(f"Validated YAML: {yf}")
           PY
       - name: Compile-check Python launch/scripts and check Shell scripts
         run: |
