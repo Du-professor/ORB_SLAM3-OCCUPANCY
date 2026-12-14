@@ -1,0 +1,23 @@
+name: Good First Issue / Contributor Task
+description: Propose or pick up a scoped starter contribution for ORB-SLAM3 Occupancy
+title: "feat(ros2): concise task summary"
+labels: ["good first issue", "help wanted"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for contributing to **ORB_SLAM3-OCCUPANCY**! Please specify your target ROS 2 distro and hardware (x86_64 / Jetson).
+  - type: textarea
+    id: background
+    attributes:
+      label: Background / 任务背景
+      description: What Docker, launch config, path portability, or doc improvement does this cover?
+    validations:
+      required: true
+  - type: textarea
+    id: scope
+    attributes:
+      label: Scope & Acceptance Criteria / 范围与验收标准
+      description: Expected file changes and build/launch verification steps.
+    validations:
+      required: true

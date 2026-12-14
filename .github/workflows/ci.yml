@@ -1,0 +1,51 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  validate-ros2-configs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validate VERSION, package.xml manifests, YAML configs, and Python launch files
+        run: |
+          python3 -m pip install --disable-pip-version-check PyYAML==6.0.2
+          python3 - <<'PY'
+          import re
+          import xml.etree.ElementTree as ET
+          from pathlib import Path
+          import yaml
+
+          ver = Path("VERSION").read_text(encoding="utf-8").strip()
+          assert re.fullmatch(r"\d+\.\d+\.\d+", ver), f"Invalid VERSION: {ver!r}"
+          assert Path("LICENSE").is_file(), "Missing root LICENSE file"
+
+          pkg_xmls = list(Path("src").rglob("package.xml"))
+          assert len(pkg_xmls) >= 2, f"Expected >=2 package.xml files, found {len(pkg_xmls)}"
+          for xml_path in pkg_xmls:
+              root = ET.parse(xml_path).getroot()
+              name = root.findtext("name")
+              assert name, f"Missing <name> in {xml_path}"
+              print(f"Validated package.xml: {xml_path} ({name})")
+
+          yaml_files = list(Path("src").rglob("*.yaml")) + list(Path("src").rglob("*.yml"))
+          for yf in yaml_files:
+              lines = yf.read_text(encoding="utf-8").splitlines()
+              # OpenCV calibration YAML files start with %YAML:1.0 which PyYAML rejects as a directive
+              cleaned = "\n".join(ln for ln in lines if not ln.lstrip().startswith("%YAML"))
+              yaml.safe_load(cleaned)
+              print(f"Validated YAML: {yf}")
+          PY
+      - name: Compile-check Python launch/scripts and check Shell scripts
+        run: |
+          python3 -m compileall -q src
+          find src -name '*.sh' -exec bash -n {} +

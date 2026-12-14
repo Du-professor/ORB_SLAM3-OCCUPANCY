@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: GitHub Discussions (ROS 2 & Hardware Setup Q&A)
+    url: https://github.com/Du-professor/ORB_SLAM3-OCCUPANCY/discussions
+    about: Ask about RealSense D415/D435i calibration, Jetson CUDA builds, or ROS 2 Humble topics.
